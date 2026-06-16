@@ -1,0 +1,24 @@
+{
+  "name": "support_ticket_portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "scripts": {
+    "dev": "turbo dev --parallel",
+    "dev:website": "turbo dev --filter=website",
+    "dev:admin": "turbo dev --filter=admin-portal",
+    "dev:api": "turbo dev --filter=api",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "format": "turbo format",
+    "api:schema": "pnpm --filter api docs:website && pnpm --filter website api:generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.32.1",
+  "devDependencies": {
+    "turbo": "^2.9.18"
+  }
+}
