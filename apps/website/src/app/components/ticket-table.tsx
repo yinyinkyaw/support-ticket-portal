@@ -12,7 +12,7 @@ import { StatusSelect } from '@/app/components/status-select';
 import { SLAStatusBadge } from '@/app/components/sla-status-badge';
 import { useUser } from '@/app/components/user-provider';
 import { canManageTicketFields } from '@/lib/permission/can-manage-ticket-fields';
-import { formatDisplayDate } from '@/lib/format-date';
+import { formatTicketDateTime, getSlaDeadline } from '@/lib/format-date';
 import { cn } from '@workspace/ui/lib/utils';
 import { EmptyTableRow } from './table';
 import { Button } from '@workspace/ui/components/button';
@@ -61,9 +61,17 @@ function TicketTableContent({
       className: 'w-[100px]',
     },
     {
-      name: 'Created',
+      name: 'Created on',
       className: 'w-28',
     },
+    ...(canManageFields
+      ? [
+          {
+            name: 'Deadline On',
+            className: 'w-28',
+          },
+        ]
+      : []),
     {
       name: 'Title',
       className: 'w-48',
@@ -130,10 +138,17 @@ function TicketTableContent({
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <Link href={`/tickets/${ticket.id}`} className='link-table-cell'>
-                    {formatDisplayDate(ticket.created_at)}
+                  <Link href={`/tickets/${ticket.id}`} className='link-table-cell text-muted-foreground'>
+                    {formatTicketDateTime(ticket.created_at)}
                   </Link>
                 </TableCell>
+                {canManageFields && (
+                  <TableCell>
+                    <Link href={`/tickets/${ticket.id}`} className='link-table-cell text-muted-foreground'>
+                      {formatTicketDateTime(getSlaDeadline(ticket) ?? null)}
+                    </Link>
+                  </TableCell>
+                )}
                 <TableCell>
                   <Link href={`/tickets/${ticket.id}`} className='link-table-cell text-pretty'>
                     {ticket.title}
@@ -141,7 +156,7 @@ function TicketTableContent({
                 </TableCell>
                 {canManageFields && (
                   <TableCell>
-                    <Link href={`/tickets/${ticket.id}`} className='link-table-cell'>
+                    <Link href={`/tickets/${ticket.id}`} className='link-table-cell text-pretty'>
                       {ticket.organisation?.name}
                     </Link>
                   </TableCell>
@@ -164,6 +179,7 @@ function TicketTableContent({
                     </Link>
                   )}
                 </TableCell>
+
                 <TableCell>
                   <Link href={`/tickets/${ticket.id}`} className='link-table-cell'>
                     <SLAStatusBadge slaStatus={ticket.sla_status} />
@@ -195,6 +211,7 @@ function StatusColumnAction({ ticket }: { ticket: Ticket }) {
     }
 
     const nextStatus = newStatus as Status;
+    setUpdatedStatus(nextStatus);
     setIsUpdating(true);
 
     try {
@@ -202,6 +219,7 @@ function StatusColumnAction({ ticket }: { ticket: Ticket }) {
 
       if (result.error) {
         toast.error(result.error.message);
+        setUpdatedStatus(status);
         return;
       }
 
@@ -240,12 +258,14 @@ function PriorityColumnAction({ ticket }: { ticket: Ticket }) {
 
     const nextPriority = newPriority as Priority;
     setIsUpdating(true);
+    setUpdatedPriority(nextPriority);
 
     try {
       const result = await updateTicketField(ticket.id, { priority: nextPriority });
 
       if (result.error) {
         toast.error(result.error.message);
+        setUpdatedPriority(priority);
         return;
       }
 

@@ -34,10 +34,12 @@ class TicketController extends Controller
         }
 
         if ($search = $validated['search'] ?? null) {
-            $query->where(function ($query) use ($search) {
+            $term = '%'.mb_strtolower($search).'%';
+
+            $query->where(function ($query) use ($term) {
                 $query
-                    ->where('id', 'like', "%{$search}%")
-                    ->orWhere('title', 'like', "%{$search}%");
+                    ->whereRaw('LOWER(id) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(title) LIKE ?', [$term]);
             });
         }
 

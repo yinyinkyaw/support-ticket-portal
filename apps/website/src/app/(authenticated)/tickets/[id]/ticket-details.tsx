@@ -292,8 +292,8 @@ export function TicketDetails({
         </div>
         <TicketTitleEditor ticketId={displayTicket.id} initialTitle={displayTicket.title} />
         <p className='text-sm text-muted-foreground'>
-          {canManageTicket ? (displayTicket.organisation?.name ?? '') : ''}
-          SLA deadline: {slaDeadline ? formatTicketDateTime(slaDeadline) : '—'} · Created{' '}
+          {canManageTicket ? (displayTicket.organisation?.name ?? '') : ''} · SLA deadline:{' '}
+          {slaDeadline ? formatTicketDateTime(slaDeadline) : '—'} · Created{' '}
           {formatTicketDateTime(displayTicket.created_at)}
         </p>
       </header>

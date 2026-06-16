@@ -1,11 +1,5 @@
 import { Ticket } from './api';
 
-const displayDateFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-});
-
 const ticketDateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -32,20 +26,6 @@ export function formatTicketDateTime(value: string | Date | null | undefined): s
   }
 
   return ticketDateTimeFormatter.format(date);
-}
-
-export function formatDisplayDate(value: string | null | undefined): string {
-  if (!value) {
-    return '—';
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return displayDateFormatter.format(date);
 }
 
 export function getSlaDeadline(ticket: Ticket): Date | null {

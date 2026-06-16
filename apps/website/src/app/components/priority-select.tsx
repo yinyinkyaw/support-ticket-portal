@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { type Priority } from '@/app/components/priority-status-badge';
 import { cn } from '@workspace/ui/lib/utils';
+import { Loader2 } from 'lucide-react';
 
 const NULL_SELECT_VALUE = '__null__';
 
@@ -13,7 +14,10 @@ const PRIORITY_OPTIONS: Array<{ value: Priority; label: string }> = [
   { value: 'high', label: 'High' },
 ];
 
-type PrioritySelectProps = Omit<ComponentProps<typeof Select>, 'children' | 'defaultValue' | 'onValueChange' | 'value'> & {
+type PrioritySelectProps = Omit<
+  ComponentProps<typeof Select>,
+  'children' | 'defaultValue' | 'onValueChange' | 'value'
+> & {
   defaultValue?: string | null;
   id?: ComponentProps<typeof SelectTrigger>['id'];
   className?: string;
@@ -21,6 +25,7 @@ type PrioritySelectProps = Omit<ComponentProps<typeof Select>, 'children' | 'def
   onValueChange?: (value: string | null) => void;
   showNullOption?: boolean;
   value?: string | null;
+  showPending?: boolean;
 };
 
 export function PrioritySelect({
@@ -31,9 +36,11 @@ export function PrioritySelect({
   showNullOption = true,
   value,
   defaultValue,
+  showPending = true,
   ...other
 }: PrioritySelectProps) {
-  const selectedValue = showNullOption && (value === null || value === undefined || value === '') ? NULL_SELECT_VALUE : value;
+  const selectedValue =
+    showNullOption && (value === null || value === undefined || value === '') ? NULL_SELECT_VALUE : value;
   const selectedDefaultValue =
     showNullOption && (defaultValue === null || defaultValue === undefined || defaultValue === '')
       ? NULL_SELECT_VALUE
@@ -52,6 +59,7 @@ export function PrioritySelect({
     >
       <SelectTrigger id={id} className={cn('min-w-[9rem]', className)}>
         <SelectValue className='capitalize' placeholder='Select Priority'>
+          {showPending && other.disabled ? <Loader2 className='animate-spin' /> : null}
           {selectedLabel}
         </SelectValue>
       </SelectTrigger>
